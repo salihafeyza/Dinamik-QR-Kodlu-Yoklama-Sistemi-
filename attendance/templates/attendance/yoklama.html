@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset=""UTF-8>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinamik QR Yoklama</title>
+
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            padding: 40px;
+        }
+
+
+        .container {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        img {
+            width: 250px;
+            height: 250px;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        #sayac {
+            font-size: 22px;
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+
+
+<body>
+    <div class="container">
+        <h1>Dinamik QR Yoklama</h1>
+
+        <h3>{{ oturum.course.course_name }}</h3>
+
+        <p>QR kodunu telefonunuzla okutun.</p>
+
+        <img
+            id="qrKod"
+            src="/attendance/qr/{{ oturum.id }}/"
+            alt="Yoklama QR Kodu"
+        >
+
+        <p>Kodun yenilenmesine kalan süre:</p>
+
+        <div id="sayac">10</div>
+    </div>
+
+    <script>
+        let kalanSure = 10;
+
+        function qrYenile() {
+            const qrResmi = document.getElementById("qrKod");
+
+            qrResmi.src =
+                "/attendance/qr/{{ oturum.id }}/?t=" + Date.now();
+
+            kalanSure = 10;
+        }
+
+        setInterval(function() {
+            kalanSure--;
+
+            document.getElementById("sayac").textContent = kalanSure;
+
+            if (kalanSure <= 0) {
+                qrYenile();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
