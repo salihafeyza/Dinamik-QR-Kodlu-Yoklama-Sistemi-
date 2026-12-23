@@ -56,6 +56,21 @@
             alt="Yoklama QR Kodu"
         >
 
+        <form method="POST" action="{% url 'yoklama_bitir' oturum.id %}">
+            {% csrf_token %}
+            <button type="submit">Yoklamayı Bitir</button>
+        </form>
+
+        <div style="background: white; padding: 20px; margin-top: 25px; border-radius: 10px;">
+            <h2>Katılan Öğrenciler</h2>
+
+            <h3>Toplam Katılım: <span id="toplam">0</span></h3>
+
+            <ul id="ogrenci-listesi">
+                <li>Henüz katılım yok.</li>
+            </ul>
+        </div>
+
         <p>Kodun yenilenmesine kalan süre:</p>
 
         <div id="sayac">10</div>
@@ -83,5 +98,31 @@
             }
         }, 1000);
     </script>
+
+  <script>
+    function katilimlariGetir() {
+        fetch("/attendance/katilim/{{ oturum.id }}/")
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("toplam").textContent = data.toplam;
+
+                const liste = document.getElementById("ogrenci-listesi");
+                liste.innerHTML = "";
+
+                if (data.katilimlar.length === 0) {
+                    liste.innerHTML = "<li>Henüz katılım yok.</li>";
+                }
+
+                data.katilimlar.forEach(kayit => {
+                    const li = document.createElement("li");
+                    li.textContent = kayit.ogrenci + " - " + kayit.saat;
+                    liste.appendChild(li);
+                });
+            });
+    }
+
+    katilimlariGetir();
+    setInterval(katilimlariGetir, 3000);
+</script>  
 </body>
 </html>

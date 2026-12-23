@@ -1,3 +1,131 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from courses.models import Course
+from django.shortcuts import get_object_or_404
+from attendance.models import AttendanceSession 
+from django.utils import timezone
 
-# Create your views here.
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework.authtoken.models import Token
+from rest_framework import status
+
+
+def ogretmen_giris(request):
+    hata = ""
+
+    if request.method == "POST":
+        kullanici_adi = request.POST.get("username")
+        sifre = request.POST.get("password")
+
+        kullanici = authenticate(
+            request,
+            username=kullanici_adi,
+            password=sifre
+        )
+
+        if kullanici is not None and kullanici.role == "TEACHER":
+            login(request, kullanici)
+            return redirect("ogretmen_paneli")
+
+        hata = "Kullanıcı adı veya şifre hatalı ya da öğretmen yetkiniz yok."
+
+    return render(request, "accounts/giris.html", {"hata": hata})
+
+
+def ogretmen_cikis(request):
+    logout(request)
+    return redirect("ogretmen_giris")
+
+@login_required
+def ogretmen_paneli(request):
+    if request.user.role != "TEACHER":
+        return redirect("ogretmen_giris")
+
+    dersler = Course.objects.filter(teacher=request.user)
+
+    yoklamalar = AttendanceSession.objects.filter(
+        teacher=request.user
+    ).select_related("course").order_by("-start_time")
+
+    return render(request, "accounts/panel.html", {
+        "dersler": dersler,
+        "yoklamalar": yoklamalar
+    })
+
+
+@login_required
+def yoklama_baslat(request, ders_id):
+    if request.user.role != "TEACHER":
+        return redirect("ogretmen_giris")
+
+    if request.method == "POST":
+        ders = get_object_or_404(
+            Course,
+            id=ders_id,
+            teacher=request.user
+        )
+
+        oturum = AttendanceSession.objects.create(
+            course=ders,
+            teacher=request.user,
+            start_time=timezone.now(),
+            is_active=True
+        )
+
+        return redirect("yoklama_ekrani", session_id=oturum.id)
+
+    return redirect("ogretmen_paneli")
+
+
+@login_required
+def yoklama_bitir(request, session_id):
+    if request.user.role != "TEACHER":
+        return redirect("ogretmen_giris")
+
+    if request.method == "POST":
+        oturum = get_object_or_404(
+            AttendanceSession,
+            id=session_id,
+            teacher=request.user
+        )
+
+        oturum.is_active = False
+        oturum.end_time = timezone.now()
+        oturum.save()
+
+        return redirect("ogretmen_paneli")
+
+    return redirect("ogretmen_paneli")
+
+@api_view(["POST"])
+def ogrenci_api_giris(request):
+    kullanici_adi = request.data.get("username")
+    sifre = request.data.get("password")
+
+
+    kullanici = authenticate(
+        request,
+        username=kullanici_adi,
+        password=sifre
+    )
+
+
+    if kullanici is None or kullanici.role != "STUDENT":
+        return Response({
+            "basarili": False,
+            "mesaj": "Kullanici adı veya şifre hatalı."
+        }, status=status.HTTP_401_UNAUTHORIZED)
+
+
+    token, olusturuldu = Token.objects.get_or_create(
+        user=kullanici
+    )
+
+    return Response({
+        "basarili": True,
+        "token": token.key,
+        "kullanici": kullanici.username,
+        "mesaj": "Giriş başarılı."
+    })

@@ -1,0 +1,135 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öğretmen Paneli</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #263248;
+        }
+
+        header {
+            background: #243b64;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #315caa;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Dinamik QR Yoklama Sistemi</h2>
+    <a class="logout" href="{% url 'ogretmen_cikis' %}">Çıkış Yap</a>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Hoş geldiniz, {{ request.user.username }}</h1>
+        <p>Öğretmen paneline başarıyla giriş yaptınız.</p>
+    </div>
+
+    <div class="card">
+    <h2>Derslerim</h2>
+
+    {% for ders in dersler %}
+        <div>
+            <h3>{{ ders.course_code }} - {{ ders.course_name }}</h3>
+            <p>Bu ders için yoklama başlatabilirsiniz.</p>
+            <form method="POST" action="{% url 'yoklama_baslat' ders.id %}">
+                {% csrf_token %}
+                <button type="submit" class="button">
+                    Yoklama Başlat
+                </button>
+            </form>
+        </div>
+    {% empty %}
+        <p>Henüz size atanmış bir ders bulunmuyor.</p>
+    {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Devam Durumu</h2>
+        <p>Öğrencilerin katılım ve devamsızlık bilgileri bu alanda görüntülenecektir.</p>
+    </div>
+    
+    <div class="card">
+    <h2>Yoklama Geçmişim</h2>
+
+    {% for yoklama in yoklamalar %}
+        <div style="border-bottom: 1px solid #ddd; padding: 15px 0;">
+
+            <h3>{{ yoklama.course.course_code }} - {{ yoklama.course.course_name }}</h3>
+
+            <p>Başlangıç: {{ yoklama.start_time|date:"d.m.Y H:i" }}</p>
+
+            {% if yoklama.is_active %}
+                <p style="color: green;">Durum: Devam Ediyor</p>
+                <a href="{% url 'yoklama_ekrani' yoklama.id %}" class="button">
+                    QR Ekranına Git
+                </a>
+            {% else %}
+                <p style="color: red;">Durum: Tamamlandı</p>
+                <p>Bitiş: {{ yoklama.end_time|date:"d.m.Y H:i" }}</p>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+        <p>Henüz yoklama geçmişiniz bulunmuyor.</p>
+    {% endfor %}
+</div>
+
+
+
+
+
+
+
+</div>
+
+</body>
+</html>
+'''

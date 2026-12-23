@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     'accounts',
     'courses',
     'attendance',
+    'rest_framework',
+    'rest_framework.authtoken',
 ]
 
 MIDDLEWARE = [
@@ -130,3 +132,10 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHETICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+}
