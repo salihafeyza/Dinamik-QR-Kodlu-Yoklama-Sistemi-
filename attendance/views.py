@@ -16,10 +16,13 @@ from rest_framework import status
 
 from django.shortcuts import render 
 
+
+@login_required
 def qr_goster(request, session_id):
     oturum = get_object_or_404(
         AttendanceSession,
         id=session_id,
+        teacher=request.user,
         is_active=True
     )
 
@@ -33,11 +36,12 @@ def qr_goster(request, session_id):
 
     return response
 
-
+@login_required
 def yoklama_ekrani(request, session_id):
     oturum = get_object_or_404(
         AttendanceSession,
         id=session_id,
+        teacher=request.user,
         is_active=True
     )
 
@@ -50,6 +54,12 @@ def yoklama_ekrani(request, session_id):
 
 @login_required
 def katilim_listesi(request, session_id):
+    if request.user.role != "TEACHER":
+        return JsonResponse(
+            {"mesaj": "Bu işlem yalnızca öğretmenler içindir."},
+            status=403
+        )
+
     oturum = get_object_or_404(
         AttendanceSession,
         id=session_id,
@@ -72,7 +82,6 @@ def katilim_listesi(request, session_id):
         "katilimlar": veriler,
         "toplam": len(veriler)
     })
-
 
 @api_view(["POST"])
 @authentication_classes([TokenAuthentication])

@@ -1,9 +1,9 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from courses.models import Course
+from courses.models import Course, Enrollment
 from django.shortcuts import get_object_or_404
-from attendance.models import AttendanceSession 
+from attendance.models import AttendanceSession, Attendance
 from django.utils import timezone
 
 from rest_framework.decorators import api_view
@@ -128,4 +128,57 @@ def ogrenci_api_giris(request):
         "token": token.key,
         "kullanici": kullanici.username,
         "mesaj": "Giriş başarılı."
+    })
+
+@login_required
+def yoklama_raporlari(request):
+    if request.user.role != "TEACHER":
+        return redirect("ogretmen_giris")
+
+    dersler = Course.objects.filter(teacher=request.user)
+
+    raporlar = []
+
+    for ders in dersler:
+        kayitli_ogrenciler = Enrollment.objects.filter(
+            course=ders
+        ).select_related("student")
+
+        toplam_yoklama = AttendanceSession.objects.filter(
+            course=ders
+        ).count()
+
+        ogrenci_raporlari = []
+
+        for kayit in kayitli_ogrenciler:
+            ogrenci = kayit.student
+
+            katildigi = Attendance.objects.filter(
+                session__course=ders,
+                student=ogrenci
+            ).count()
+
+            devamsizlik = max(0, toplam_yoklama - katildigi)
+
+            if toplam_yoklama > 0:
+                yuzde = round((katildigi / toplam_yoklama) * 100, 1)
+            else:
+                yuzde = 0
+
+            ogrenci_raporlari.append({
+                "ogrenci": ogrenci,
+                "katildigi": katildigi,
+                "devamsizlik": devamsizlik,
+                "yuzde": yuzde,
+            })
+
+        raporlar.append({
+            "ders": ders,
+            "ogrenci_sayisi": kayitli_ogrenciler.count(),
+            "toplam_yoklama": toplam_yoklama,
+            "ogrenciler": ogrenci_raporlari,
+        })
+
+    return render(request, "accounts/raporlar.html", {
+        "raporlar": raporlar
     })

@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -91,8 +91,12 @@
     </div>
 
     <div class="card">
-        <h2>Devam Durumu</h2>
-        <p>Öğrencilerin katılım ve devamsızlık bilgileri bu alanda görüntülenecektir.</p>
+        <h2>Devam Durumu ve Raporlama</h2>
+        <p>Öğrencilerin katılım ve devamsızlık raporlarını inceleyebilirsiniz.</p>
+
+        <a href="{% url 'yoklama_raporlari' %}" class="button">
+            Yoklama Raporlarını Görüntüle
+        </a>
     </div>
     
     <div class="card">
@@ -132,4 +136,3 @@
 
 </body>
 </html>
-'''

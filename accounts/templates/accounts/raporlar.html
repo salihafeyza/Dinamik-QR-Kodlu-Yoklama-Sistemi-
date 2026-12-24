@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoklama Raporları</title>
+</head>
+<body>
+
+    <h1>Yoklama Raporları</h1>
+
+    {% for rapor in raporlar %}
+
+        <h2>{{ rapor.ders.course_name }}</h2>
+
+        <p>Kayıtlı öğrenci: {{ rapor.ogrenci_sayisi }}</p>
+        <p>Toplam yoklama: {{ rapor.toplam_yoklama }}</p>
+
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Öğrenci</th>
+                    <th>Katıldığı</th>
+                    <th>Devamsızlık</th>
+                    <th>Katılım (%)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ogrenci in rapor.ogrenciler %}
+                <tr>
+                    <td>{{ ogrenci.ogrenci.get_full_name|default:ogrenci.ogrenci.username }}</td>
+                    <td>{{ ogrenci.katildigi }}</td>
+                    <td>{{ ogrenci.devamsizlik }}</td>
+                    <td>%{{ ogrenci.yuzde }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">Bu derste kayıtlı öğrenci bulunmuyor.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <hr>
+
+    {% empty %}
+        <p>Henüz raporlanacak dersiniz bulunmuyor.</p>
+    {% endfor %}
+
+    <a href="{% url 'ogretmen_paneli' %}">Öğretmen Paneline Dön</a>
+
+</body>
+</html>
