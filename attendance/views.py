@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from django.shortcuts import render 
+from courses.models import Enrollment
 
 
 @login_required
@@ -139,4 +140,55 @@ def qr_dogrula(request):
     return Response({
         "basarili": True,
         "mesaj": "Yoklamanız başarıyla alındı."
+    })
+
+@api_view(["GET"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def ogrenci_dersleri(request):
+
+    if request.user.role != "STUDENT":
+        return Response({
+            "basarili": False,
+            "mesaj": "Bu işlem yalnızca öğrenciler içindir."
+        }, status=status.HTTP_403_FORBIDDEN)
+
+    kayitlar = Enrollment.objects.filter(
+        student=request.user
+    ).select_related("course")
+
+    dersler = []
+
+    for kayit in kayitlar:
+        ders = kayit.course
+
+        toplam = AttendanceSession.objects.filter(
+            course=ders
+        ).count()
+
+        katildigi = Attendance.objects.filter(
+            session__course=ders,
+            student=request.user
+        ).count()
+
+        devamsizlik = toplam - katildigi
+
+        oran = (
+            round((katildigi / toplam) * 100, 1)
+            if toplam > 0 else 0
+        )
+
+        dersler.append({
+            "ders_kodu": ders.course_code,
+            "ders_adi": ders.course_name,
+            "ogretmen": ders.teacher.username,
+            "toplam_yoklama": toplam,
+            "katildigi": katildigi,
+            "devamsizlik": devamsizlik,
+            "katilim_orani": oran
+        })
+
+    return Response({
+        "basarili": True,
+        "dersler": dersler
     })
