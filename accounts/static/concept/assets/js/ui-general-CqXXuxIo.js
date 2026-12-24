@@ -1,0 +1,1 @@
+import"./main-PaLfPANz.js";import"./app-BapP95bT.js";[...document.querySelectorAll(`[data-bs-toggle="tooltip"]`)].map(e=>new bootstrap.Tooltip(e)),[...document.querySelectorAll(`[data-bs-toggle="popover"]`)].map(e=>new bootstrap.Popover(e));

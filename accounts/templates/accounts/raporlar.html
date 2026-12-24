@@ -4,52 +4,283 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yoklama Raporları</title>
+    <title>Yokla! | Yoklama Raporları</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f6fc;
+            color: #25243a;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(30, 25, 80, .05);
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: #5146e5;
+        }
+
+        .brand span {
+            color: #25243a;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+
+        .welcome {
+            background: linear-gradient(115deg, #5146e5, #8274ff 65%, #9b8cff);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 30px rgba(81, 70, 229, .18);
+        }
+
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            opacity: .9;
+            font-size: 15px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 22px rgba(30, 25, 80, .05);
+            border: 1px solid #eeeef7;
+        }
+
+        .course-title {
+            font-size: 21px;
+            color: #39328f;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: #f5f4ff;
+            border-radius: 13px;
+            padding: 18px;
+        }
+
+        .stat small {
+            color: #77758e;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .stat strong {
+            font-size: 25px;
+            color: #5146e5;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th {
+            background: #f5f4ff;
+            color: #5146e5;
+            font-size: 13px;
+            text-align: left;
+            padding: 15px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #f0eff7;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #fafaff;
+        }
+
+        .percentage {
+            display: inline-block;
+            background: #eeedff;
+            color: #5146e5;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            color: #88869b;
+            padding: 25px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 13px 22px;
+            background: #5146e5;
+            color: white;
+            text-decoration: none;
+            border-radius: 11px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .back-button:hover {
+            background: #3e35bd;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            color: #9997aa;
+            font-size: 13px;
+            padding: 30px 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 25px auto;
+                padding: 0 15px;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .course-card {
+                padding: 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Yoklama Raporları</h1>
+    <header class="topbar">
+        <div class="brand">Yokla<span>!</span></div>
+        <div>Öğretmen Paneli</div>
+    </header>
 
-    {% for rapor in raporlar %}
+    <main class="container">
 
-        <h2>{{ rapor.ders.course_name }}</h2>
+        <section class="welcome">
+            <h1>Yoklama Raporları</h1>
+            <p>Derslerinizin katılım durumlarını ve öğrenci devamlılığını buradan takip edebilirsiniz.</p>
+        </section>
 
-        <p>Kayıtlı öğrenci: {{ rapor.ogrenci_sayisi }}</p>
-        <p>Toplam yoklama: {{ rapor.toplam_yoklama }}</p>
+        {% for rapor in raporlar %}
 
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>Öğrenci</th>
-                    <th>Katıldığı</th>
-                    <th>Devamsızlık</th>
-                    <th>Katılım (%)</th>
-                </tr>
-            </thead>
+        <section class="course-card">
 
-            <tbody>
-                {% for ogrenci in rapor.ogrenciler %}
-                <tr>
-                    <td>{{ ogrenci.ogrenci.get_full_name|default:ogrenci.ogrenci.username }}</td>
-                    <td>{{ ogrenci.katildigi }}</td>
-                    <td>{{ ogrenci.devamsizlik }}</td>
-                    <td>%{{ ogrenci.yuzde }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4">Bu derste kayıtlı öğrenci bulunmuyor.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            <h2 class="course-title">{{ rapor.ders.course_name }}</h2>
 
-        <hr>
+            <div class="stats">
+                <div class="stat">
+                    <small>Kayıtlı Öğrenci</small>
+                    <strong>{{ rapor.ogrenci_sayisi }}</strong>
+                </div>
 
-    {% empty %}
-        <p>Henüz raporlanacak dersiniz bulunmuyor.</p>
-    {% endfor %}
+                <div class="stat">
+                    <small>Toplam Yoklama</small>
+                    <strong>{{ rapor.toplam_yoklama }}</strong>
+                </div>
+            </div>
 
-    <a href="{% url 'ogretmen_paneli' %}">Öğretmen Paneline Dön</a>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Öğrenci</th>
+                            <th>Katıldığı</th>
+                            <th>Devamsızlık</th>
+                            <th>Katılım Oranı</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for ogrenci in rapor.ogrenciler %}
+                        <tr>
+                            <td>{{ ogrenci.ogrenci.get_full_name|default:ogrenci.ogrenci.username }}</td>
+                            <td>{{ ogrenci.katildigi }}</td>
+                            <td>{{ ogrenci.devamsizlik }}</td>
+                            <td>
+                                <span class="percentage">%{{ ogrenci.yuzde }}</span>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty">
+                                Bu derste kayıtlı öğrenci bulunmuyor.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        {% empty %}
+
+        <section class="course-card empty">
+            <h3>Henüz rapor bulunmuyor.</h3>
+            <p>Raporlanacak bir dersiniz olduğunda burada görüntülenecektir.</p>
+        </section>
+
+        {% endfor %}
+
+        <a href="{% url 'ogretmen_paneli' %}" class="back-button">
+            ← Öğretmen Paneline Dön
+        </a>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 Yokla! — Akıllı Yoklama Sistemi
+    </footer>
 
 </body>
 </html>

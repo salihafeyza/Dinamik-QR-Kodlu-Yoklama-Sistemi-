@@ -1,108 +1,439 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset=""UTF-8>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dinamik QR Yoklama</title>
+    <title>Yokla! | Canlı Yoklama</title>
 
+    <link rel="stylesheet" href="{% static 'concept/assets/css/main-DbSm4MTc.css' %}">
+    <link rel="stylesheet" href="{% static 'concept/assets/css/app-CrlYW-Yx.css' %}">
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #f4f4f4;
-            padding: 40px;
+        :root {
+            --primary: #5146e5;
+            --purple-light: #8274ff;
+            --background: #f5f6fc;
+            --text: #20243a;
+            --muted: #85899e;
+            --border: #ececf4;
+            --success: #16a675;
         }
 
+        * {
+            box-sizing: border-box;
+        }
 
-        .container {
-            background: white;
-            max-width: 500px;
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Inter, "Segoe UI", sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 1250px;
             margin: auto;
             padding: 30px;
-            border-radius: 12px;
         }
 
-        img {
-            width: 250px;
-            height: 250px;
-            margin: 20px;
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
         }
 
-        h1 {
-            color: #222;
+        .brand {
+            color: var(--primary);
+            font-size: 25px;
+            font-weight: 850;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--text);
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 30px;
+            background: #e6f8f1;
+            color: var(--success);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: .3; }
+        }
+
+        .welcome {
+            background: linear-gradient(115deg, #5146e5, #8274ff 65%, #9b8cff);
+            color: white;
+            border-radius: 24px;
+            padding: 30px 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(81,70,229,.18);
+        }
+
+        .welcome small {
+            letter-spacing: 2px;
+            font-weight: 700;
+            opacity: .8;
+        }
+
+        .welcome h1 {
+            color: white;
+            font-size: 27px;
+            margin: 12px 0 8px;
+        }
+
+        .welcome p {
+            color: rgba(255,255,255,.85);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 27px;
+            box-shadow: 0 6px 25px rgba(30,30,60,.04);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0 0 7px;
+        }
+
+        .card-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 22px;
+        }
+
+        .qr-area {
+            background: #faf9ff;
+            border: 2px dashed #dcd8ff;
+            border-radius: 20px;
+            padding: 25px 15px;
+            text-align: center;
+        }
+
+        #qrKod {
+            width: 260px;
+            height: 260px;
+            max-width: 100%;
+            object-fit: contain;
+            padding: 10px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(30,30,60,.07);
+        }
+
+        .timer-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
         }
 
         #sayac {
-            font-size: 22px;
-            font-weight: bold;
-            color: #007bff;
+            font-size: 35px;
+            font-weight: 850;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 7px;
+            background: #eeecff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        #timerProgress {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #5146e5, #a69cff);
+            transition: width 1s linear;
+        }
+
+        .attendance-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px;
+            background: #f7f6ff;
+            border-radius: 16px;
+            margin-bottom: 18px;
+        }
+
+        .attendance-summary small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        #toplam {
+            font-size: 30px;
+            font-weight: 850;
+            color: var(--primary);
+        }
+
+        .student-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 330px;
+            overflow-y: auto;
+        }
+
+        .student-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 13px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .student-list li:last-child {
+            border-bottom: none;
+        }
+
+        .student-icon {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            background: #eeecff;
+            color: var(--primary);
+            border-radius: 11px;
+            flex-shrink: 0;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .empty {
+            color: var(--muted) !important;
+            justify-content: center !important;
+            padding: 35px 10px !important;
+        }
+
+        .finish-form {
+            margin-top: 25px;
+        }
+
+        .finish-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 13px;
+            background: #fff0f0;
+            color: #dc4b4b;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .finish-button:hover {
+            background: #ffe0e0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 0 5px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media(max-width: 800px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .page {
+                padding: 16px;
+            }
+
+            .welcome {
+                padding: 25px 22px;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            #qrKod {
+                width: 220px;
+                height: 220px;
+            }
         }
     </style>
 </head>
 
-
 <body>
-    <div class="container">
-        <h1>Dinamik QR Yoklama</h1>
 
-        <h3>{{ oturum.course.course_name }}</h3>
+<div class="page">
 
-        <p>QR kodunu telefonunuzla okutun.</p>
+    <header class="topbar">
+        <div class="brand">Yokla<span>!</span></div>
 
-        <img
-            id="qrKod"
-            src="/attendance/qr/{{ oturum.id }}/"
-            alt="Yoklama QR Kodu"
-        >
-
-        <form method="POST" action="{% url 'yoklama_bitir' oturum.id %}">
-            {% csrf_token %}
-            <button type="submit">Yoklamayı Bitir</button>
-        </form>
-
-        <div style="background: white; padding: 20px; margin-top: 25px; border-radius: 10px;">
-            <h2>Katılan Öğrenciler</h2>
-
-            <h3>Toplam Katılım: <span id="toplam">0</span></h3>
-
-            <ul id="ogrenci-listesi">
-                <li>Henüz katılım yok.</li>
-            </ul>
+        <div class="live-badge">
+            <span class="live-dot"></span>
+            CANLI YOKLAMA
         </div>
+    </header>
 
-        <p>Kodun yenilenmesine kalan süre:</p>
+    <section class="welcome">
+        <small>ÖĞRETMEN YOKLAMA EKRANI</small>
+        <h1>{{ oturum.course.course_name }}</h1>
+        <p>Öğrencilerin QR kodunu okutarak yoklamaya katılabilir.</p>
+    </section>
 
-        <div id="sayac">10</div>
-    </div>
+    <main class="main-grid">
 
-    <script>
-        let kalanSure = 10;
+        <section class="card">
+            <h2 class="card-title">Dinamik QR Kod</h2>
+            <p class="card-description">
+                Öğrencilerin telefonlarıyla aşağıdaki kodu okutmasını iste.
+            </p>
 
-        function qrYenile() {
-            const qrResmi = document.getElementById("qrKod");
+            <div class="qr-area">
 
-            qrResmi.src =
-                "/attendance/qr/{{ oturum.id }}/?t=" + Date.now();
+                <img
+                    id="qrKod"
+                    src="/attendance/qr/{{ oturum.id }}/"
+                    alt="Yoklama QR Kodu"
+                >
 
-            kalanSure = 10;
+                <p class="timer-label">
+                    QR kodunun yenilenmesine kalan süre
+                </p>
+
+                <div id="sayac">10</div>
+
+                <div class="timer-bar">
+                    <div id="timerProgress"></div>
+                </div>
+
+            </div>
+
+            <form method="POST"
+                  action="{% url 'yoklama_bitir' oturum.id %}"
+                  class="finish-form"
+                  onsubmit="return confirm('Yoklamayı bitirmek istediğine emin misin?');">
+
+                {% csrf_token %}
+
+                <button type="submit" class="finish-button">
+                    ✓ Yoklamayı Bitir
+                </button>
+            </form>
+        </section>
+
+        <section class="card">
+
+            <h2 class="card-title">Katılan Öğrenciler</h2>
+            <p class="card-description">
+                Katılım bilgileri otomatik olarak güncellenir.
+            </p>
+
+            <div class="attendance-summary">
+                <div>
+                    <strong>Toplam Katılım</strong>
+                    <small>Yoklamaya katılan öğrenci sayısı</small>
+                </div>
+
+                <span id="toplam">0</span>
+            </div>
+
+            <ul id="ogrenci-listesi" class="student-list">
+                <li class="empty">Henüz katılım yok.</li>
+            </ul>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 Yokla! · Akıllı ve Dinamik Yoklama Sistemi
+    </footer>
+
+</div>
+
+<script>
+    let kalanSure = 10;
+
+    function qrYenile() {
+        const qrResmi = document.getElementById("qrKod");
+
+        qrResmi.src =
+            "/attendance/qr/{{ oturum.id }}/?t=" + Date.now();
+
+        kalanSure = 10;
+    }
+
+    setInterval(function() {
+        kalanSure--;
+
+        document.getElementById("sayac").textContent = kalanSure;
+
+        document.getElementById("timerProgress").style.width =
+            (kalanSure / 10 * 100) + "%";
+
+        if (kalanSure <= 0) {
+            qrYenile();
         }
+    }, 1000);
 
-        setInterval(function() {
-            kalanSure--;
 
-            document.getElementById("sayac").textContent = kalanSure;
-
-            if (kalanSure <= 0) {
-                qrYenile();
-            }
-        }, 1000);
-    </script>
-
-  <script>
     function katilimlariGetir() {
         fetch("/attendance/katilim/{{ oturum.id }}/")
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Katılım bilgileri alınamadı.");
+                }
+                return response.json();
+            })
             .then(data => {
                 document.getElementById("toplam").textContent = data.toplam;
 
@@ -110,19 +441,46 @@
                 liste.innerHTML = "";
 
                 if (data.katilimlar.length === 0) {
-                    liste.innerHTML = "<li>Henüz katılım yok.</li>";
+                    const li = document.createElement("li");
+                    li.className = "empty";
+                    li.textContent = "Henüz katılım yok.";
+                    liste.appendChild(li);
+                    return;
                 }
 
                 data.katilimlar.forEach(kayit => {
                     const li = document.createElement("li");
-                    li.textContent = kayit.ogrenci + " - " + kayit.saat;
+
+                    const sol = document.createElement("div");
+                    sol.className = "student-info";
+
+                    const ikon = document.createElement("span");
+                    ikon.className = "student-icon";
+                    ikon.textContent = "✓";
+
+                    const isim = document.createElement("strong");
+                    isim.textContent = kayit.ogrenci;
+
+                    const saat = document.createElement("small");
+                    saat.textContent = kayit.saat;
+
+                    sol.appendChild(ikon);
+                    sol.appendChild(isim);
+
+                    li.appendChild(sol);
+                    li.appendChild(saat);
+
                     liste.appendChild(li);
                 });
+            })
+            .catch(error => {
+                console.error("Katılım hatası:", error);
             });
     }
 
     katilimlariGetir();
     setInterval(katilimlariGetir, 3000);
-</script>  
+</script>
+
 </body>
 </html>

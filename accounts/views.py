@@ -16,20 +16,24 @@ def ogretmen_giris(request):
     hata = ""
 
     if request.method == "POST":
-        kullanici_adi = request.POST.get("username")
-        sifre = request.POST.get("password")
+        print("KULLANICI:", repr(request.POST.get("username")))
+        print("ŞİFRE UZUNLUĞU:", len(request.POST.get("password", "")))
+        kullanici_adi = request.POST.get("username", "").strip()
+        sifre = request.POST.get("password", "")
 
-        kullanici = authenticate(
-            request,
-            username=kullanici_adi,
-            password=sifre
-        )
+        from accounts.models import User
 
-        if kullanici is not None and kullanici.role == "TEACHER":
-            login(request, kullanici)
-            return redirect("ogretmen_paneli")
+        try:
+            kullanici = User.objects.get(username=kullanici_adi)
 
-        hata = "Kullanıcı adı veya şifre hatalı ya da öğretmen yetkiniz yok."
+            if kullanici.check_password(sifre) and kullanici.role == "TEACHER":
+                login(request, kullanici)
+                return redirect("ogretmen_paneli")
+
+        except User.DoesNotExist:
+            pass
+
+        hata = "Kullanıcı adı veya şifre hatalı."
 
     return render(request, "accounts/giris.html", {"hata": hata})
 

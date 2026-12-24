@@ -1,103 +1,268 @@
 
+{% load static %}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Öğretmen Girişi</title>
+    <title>Yokla! | Öğretmen Girişi</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #eef2f7;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at 15% 20%, #5145a5 0, transparent 35%),
+                radial-gradient(circle at 85% 80%, #176b91 0, transparent 35%),
+                linear-gradient(135deg, #10152e, #171b3b 55%, #101b35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow: hidden;
+            color: white;
         }
 
-        .login-box {
-            background: white;
-            width: 360px;
-            padding: 35px;
-            border-radius: 14px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        .orb {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: .25;
+            pointer-events: none;
         }
 
-        h1 {
+        .orb.one { background: #8b5cf6; top: -100px; left: -80px; }
+        .orb.two { background: #06b6d4; bottom: -120px; right: -80px; }
+
+        .login-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            animation: appear .7s ease;
+        }
+
+        .login-card {
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.17);
+            backdrop-filter: blur(22px);
+            border-radius: 26px;
+            padding: 42px;
+            box-shadow: 0 25px 80px rgba(0,0,0,.3);
+        }
+
+        .logo {
+            width: 66px;
+            height: 66px;
+            border-radius: 20px;
+            background: linear-gradient(135deg,#8b5cf6,#4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            font-weight: 800;
+            margin: 0 auto 22px;
+            box-shadow: 0 10px 30px rgba(124,58,237,.4);
+        }
+
+        .brand {
             text-align: center;
-            color: #26364a;
-            font-size: 25px;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
         }
 
-        p {
+        .subtitle {
             text-align: center;
-            color: #777;
-            margin-bottom: 25px;
+            color: #b8bfd8;
+            font-size: 14px;
+            margin-bottom: 34px;
+        }
+
+        .welcome {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #aeb7d1;
+            font-size: 13px;
+            margin-bottom: 26px;
         }
 
         label {
             display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 600;
+            color: #dce2f5;
+            margin-bottom: 9px;
+        }
+
+        .input-wrap {
+            position: relative;
+            margin-bottom: 21px;
+        }
+
+        .input-wrap span {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #929dbb;
+            font-size: 18px;
         }
 
         input {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 18px;
-            border: 1px solid #ccc;
-            border-radius: 7px;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            background: #286b91;
+            padding: 15px 45px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 12px;
             color: white;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 16px;
+            font-size: 14px;
+            outline: none;
+            transition: .25s;
         }
 
-        button:hover {
-            background: #1d526f;
+        input::placeholder { color: #8993b0; }
+
+        input:focus {
+            border-color: #8b5cf6;
+            background: rgba(255,255,255,.11);
+            box-shadow: 0 0 0 4px rgba(139,92,246,.13);
+        }
+
+        .toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #aeb7d1;
+            cursor: pointer;
+            font-size: 12px;
+            width: auto;
+            padding: 5px;
+        }
+
+        .login-btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(100deg,#8b5cf6,#5965e8);
+            box-shadow: 0 9px 25px rgba(99,102,241,.3);
+            transition: .25s;
+            margin-top: 7px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 13px 30px rgba(99,102,241,.4);
         }
 
         .error {
-            color: #d93025;
-            font-size: 14px;
-            margin-bottom: 15px;
+            background: rgba(239,68,68,.13);
+            border: 1px solid rgba(239,68,68,.3);
+            color: #ffb4b4;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8791af;
+            font-size: 11px;
+            margin-top: 25px;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media(max-width:480px) {
+            .login-card { padding: 30px 23px; }
         }
     </style>
 </head>
 
 <body>
-    <div class="login-box">
-        <h1>Öğretmen Girişi</h1>
-        <p>Dinamik QR Yoklama Sistemi</p>
+    <div class="orb one"></div>
+    <div class="orb two"></div>
 
-        {% if hata %}
-            <div class="error">{{ hata }}</div>
-        {% endif %}
+    <div class="login-wrapper">
+        <div class="login-card">
 
-        <form method="POST">
-            {% csrf_token %}
+            <div class="logo">Y</div>
+            <div class="brand">Yokla!</div>
+            <div class="subtitle">Akıllı ve Dinamik Yoklama Sistemi</div>
 
-            <label>Kullanıcı Adı</label>
-            <input type="text" name="username" required>
+            <div class="welcome">Tekrar hoş geldiniz 👋</div>
+            <div class="description">Öğretmen hesabınızla panele giriş yapın.</div>
 
-            <label>Şifre</label>
-            <input type="password" name="password" required>
+            {% if hata %}
+                <div class="error">{{ hata }}</div>
+            {% endif %}
 
-            <button type="submit">Giriş Yap</button>
-        </form>
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="username">Kullanıcı adı</label>
+                <div class="input-wrap">
+                    <span>♙</span>
+                    <input id="username" type="text" name="username"
+                           placeholder="Kullanıcı adınızı girin" required>
+                </div>
+
+                <label for="password">Şifre</label>
+                <div class="input-wrap">
+                    <span>♧</span>
+                    <input id="password" type="password" name="password"
+                           placeholder="Şifrenizi girin" required>
+                    <button class="toggle" type="button"
+                            onclick="togglePassword()">Göster</button>
+                </div>
+
+                <button class="login-btn" type="submit">
+                    Giriş Yap →
+                </button>
+            </form>
+
+            <div class="footer">
+                © 2026 Yokla! · Öğretmen Yönetim Paneli
+            </div>
+        </div>
     </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById("password");
+            const button = document.querySelector(".toggle");
+
+            if (input.type === "password") {
+                input.type = "text";
+                button.textContent = "Gizle";
+            } else {
+                input.type = "password";
+                button.textContent = "Göster";
+            }
+        }
+    </script>
 </body>
 </html>
