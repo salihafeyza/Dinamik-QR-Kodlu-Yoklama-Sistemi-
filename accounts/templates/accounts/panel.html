@@ -51,6 +51,7 @@
             align-items: center;
             margin-bottom: 30px;
             gap: 15px;
+            width: 100%;
         }
 
         .brand {
@@ -62,6 +63,14 @@
 
         .brand span {
             color: #24243b;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .profile {
@@ -83,6 +92,32 @@
             background: #eeecff;
             color: var(--primary);
             font-weight: 800;
+        }
+
+        .btn-logout {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 17px;
+            background: #fff0f0 !important;
+            color: #dc4545 !important;
+            border: 1px solid #ffe0e0;
+            border-radius: 12px;
+            text-decoration: none !important;
+            font-size: 13px;
+            font-weight: 750;
+            white-space: nowrap;
+            visibility: visible !important;
+            opacity: 1 !important;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-logout:hover {
+            background: #ffe0e0 !important;
+            color: #bd3030 !important;
+            transform: translateY(-2px);
         }
 
         .welcome-card {
@@ -409,6 +444,16 @@
                 padding: 16px !important;
             }
 
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
             .stats-grid {
                 grid-template-columns: 1fr;
                 gap: 12px;
@@ -430,10 +475,6 @@
                 align-items: flex-start;
                 flex-direction: column;
             }
-
-            .topbar {
-                align-items: flex-start;
-            }
         }
     </style>
 </head>
@@ -444,17 +485,31 @@
     <main class="dashboard-wrapper">
 
         <header class="topbar">
+
             <div class="brand">Yokla<span>!</span></div>
 
-            <div class="profile">
-                <div class="profile-avatar">
-                    {{ request.user.username|first|upper }}
+            <div class="topbar-actions">
+
+                <div class="profile">
+                    <div class="profile-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ request.user.username }}</strong>
+                        <div style="font-size:11px;color:#85899e;">
+                            Öğretmen hesabı
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <strong>{{ request.user.username }}</strong>
-                    <div style="font-size:11px;color:#85899e;">Öğretmen hesabı</div>
-                </div>
+
+                <a href="{% url 'ogretmen_cikis' %}" class="btn-logout">
+                    <span>↪</span>
+                    Çıkış Yap
+                </a>
+
             </div>
+
         </header>
 
         <section class="welcome-card">
